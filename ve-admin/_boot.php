@@ -23,6 +23,8 @@ function ve_fmt_dt(?string $d): string { return $d ? date('d/m/Y H:i', strtotime
 
 function admin_header(string $title): void {
     $att = 0; try { $att = (int) ve_pdo()->query("SELECT COUNT(*) FROM ve_orders o WHERE o.status = 'pendiente' AND EXISTS (SELECT 1 FROM ve_proofs p WHERE p.order_id = o.id)")->fetchColumn(); } catch (Throwable $e) { }
+    $act = 0; try { $act = (int) ve_pdo()->query("SELECT COUNT(*) FROM ve_activations WHERE status = 'pendiente'")->fetchColumn(); } catch (Throwable $e) { }
+    $rsq = 0; try { $rsq = (int) ve_pdo()->query("SELECT COUNT(*) FROM ve_resellers WHERE status = 'pendiente'")->fetchColumn() + (int) ve_pdo()->query("SELECT COUNT(*) FROM ve_ref_payouts WHERE status = 'pendiente'")->fetchColumn(); } catch (Throwable $e) { }
     $rv = 0; try { $rv = (int) ve_pdo()->query('SELECT COUNT(*) FROM ve_reviews WHERE published = 0')->fetchColumn(); } catch (Throwable $e) { }
     ?><!DOCTYPE html>
 <html lang="es"><head>
@@ -55,7 +57,7 @@ function admin_header(string $title): void {
 <div class="adm">
   <div class="adm-top">
     <div><strong style="font-family:var(--serif);font-size:1.2rem;">Panel · Venezuela</strong></div>
-    <div><a href="estadisticas.php">Estadísticas</a><a href="index.php">Pedidos<?= $att ? ' <span class="badge">' . $att . '</span>' : '' ?></a><a href="portada.php">Portada</a><a href="caja.php">Caja informativa</a><a href="productos.php">Productos</a><a href="resenas.php">Reseñas<?= $rv ? ' <span class="badge">' . $rv . '</span>' : '' ?></a><a href="ajustes.php">Ajustes</a><a href="../" target="_blank">Ver tienda</a><a href="logout.php">Salir</a></div>
+    <div><a href="estadisticas.php">Estadísticas</a><a href="index.php">Pedidos<?= $att ? ' <span class="badge">' . $att . '</span>' : '' ?></a><a href="portada.php">Portada</a><a href="caja.php">Caja informativa</a><a href="productos.php">Productos</a><a href="referidos.php">Referidos</a><a href="revendedores.php">Revendedores<?= $rsq ? ' <span class="badge">' . $rsq . '</span>' : '' ?></a><a href="activaciones.php">Activaciones<?= $act ? ' <span class="badge">' . $act . '</span>' : '' ?></a><a href="resenas.php">Reseñas<?= $rv ? ' <span class="badge">' . $rv . '</span>' : '' ?></a><a href="ajustes.php">Ajustes</a><a href="../" target="_blank">Ver tienda</a><a href="logout.php">Salir</a></div>
   </div>
 <?php }
 function admin_footer(): void { echo '</div></body></html>'; }

@@ -8,6 +8,8 @@
  */
 require_once __DIR__ . '/ve-lib.php';
 
+ve_ref_capture();   // guarda ?ref=CODIGO en una cookie (30 días)
+
 define('WHATSAPP_NUMBER', '584125859613'); // sin el + al inicio
 define('BCV_CACHE_FILE', __DIR__ . '/bcv-rate-cache.json');
 define('BCV_API_URL', 'https://bcv.today/api/v1/rate.json');
@@ -318,6 +320,55 @@ function ve_render_card(array $p, float $rate, bool $filterable = true): void {
       </div>
     </a>
     <?php
+}
+
+/* ───────────── Crear un pedido (lo usan el carrito normal y los paquetes de revendedores) ───────────── */
+/**
+ * Inserta pedido + líneas y reserva stock en una transacción.
+ * $lines: como ve_cart_lines()['lines'] (vid, pid, qty, title, label, unit, stock). $o: method, name, email, phone, rate, ip_hash,
+ * kind ('normal'|'pack'), reseller_id, ref_code, discount_usd. Lanza RuntimeException('agotado:Producto') si falta stock.
+ * @return array{id:int, code:string}
+ */
+function ve_create_order(array $lines, array $o): array {
+    $pdo = ve_pdo();
+    $sub = 0.0; foreach ($lines as $l) $sub += round($l['unit'] * $l['qty'], 2);
+    $discount = max(0.0, min($sub, round((float) ($o['discount_usd'] ?? 0), 2)));
+    $total = round($sub - $discount, 2);
+    $rate = (float) $o['rate']; $method = (string) $o['method'];
+    $amountBs = $method === 'pagomovil' ? ve_bs_amount($total, $rate) : 0;
+    $first = $lines[0];
+    if (count($lines) === 1) { $sumTitle = $first['title']; $sumVariant = $first['label'] . ($first['qty'] > 1 ? ' ×' . $first['qty'] : ''); }
+    else { $sumTitle = $first['title'] . ' (+' . (count($lines) - 1) . ' más)'; $sumVariant = array_sum(array_column($lines, 'qty')) . ' licencias'; }
+    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $orderId = 0; $code = '';
+    $pdo->beginTransaction();
+    try {
+        $reserve = $pdo->prepare('UPDATE product_variants SET stock_manual = stock_manual - :q WHERE id = :v AND stock_manual IS NOT NULL AND stock_manual >= :q2');
+        foreach ($lines as $l) {
+            if ($l['stock'] === null) continue;
+            $reserve->execute([':q' => $l['qty'], ':q2' => $l['qty'], ':v' => $l['vid']]);
+            if (!$reserve->rowCount()) throw new RuntimeException('agotado:' . $l['title']);
+        }
+        for ($try = 0; $try < 6 && !$orderId; $try++) {
+            $code = 'VE-';
+            for ($i = 0; $i < 4; $i++) $code .= $chars[random_int(0, strlen($chars) - 1)];
+            $code .= '-';
+            for ($i = 0; $i < 4; $i++) $code .= $chars[random_int(0, strlen($chars) - 1)];
+            try {
+                $pdo->prepare("INSERT INTO ve_orders (code, product_id, variant_id, product_title, variant_title, name, email, phone, method, price_usd, rate, amount_bs, status, ip_hash, created_at, updated_at, ref_code, discount_usd, reseller_id, kind)
+                    VALUES (:c,:p,:v,:pt,:vt,:n,:e,:ph,:m,:usd,:r,:bs,'pendiente',:ip,NOW(),NOW(),:rc,:dc,:rs,:k)")
+                    ->execute([':c' => $code, ':p' => $first['pid'], ':v' => $first['vid'], ':pt' => mb_substr($sumTitle, 0, 255), ':vt' => mb_substr($sumVariant, 0, 120), ':n' => $o['name'], ':e' => $o['email'],
+                               ':ph' => $o['phone'], ':m' => $method, ':usd' => $total, ':r' => $rate, ':bs' => $amountBs, ':ip' => $o['ip_hash'] ?? '',
+                               ':rc' => ($o['ref_code'] ?? '') !== '' ? $o['ref_code'] : null, ':dc' => $discount, ':rs' => !empty($o['reseller_id']) ? (int) $o['reseller_id'] : null, ':k' => $o['kind'] ?? 'normal']);
+                $orderId = (int) $pdo->lastInsertId();
+            } catch (PDOException $e) { if ($e->getCode() !== '23000') throw $e; }
+        }
+        if (!$orderId) throw new RuntimeException('no se pudo generar un código único');
+        $pdo->prepare('UPDATE ve_orders SET order_number = :n WHERE id = :id')->execute([':n' => 'VE-' . (1000 + $orderId), ':id' => $orderId]);
+        $ins = $pdo->prepare('INSERT INTO ve_order_items (order_id, product_id, variant_id, product_title, variant_title, unit_usd, qty) VALUES (:o,:p,:v,:pt,:vt,:u,:q)');
+        foreach ($lines as $l) $ins->execute([':o' => $orderId, ':p' => $l['pid'], ':v' => $l['vid'], ':pt' => mb_substr($l['title'], 0, 255), ':vt' => mb_substr($l['label'], 0, 120), ':u' => $l['unit'], ':q' => $l['qty']]);
+        $pdo->commit();
+    } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
+    return ['id' => $orderId, 'code' => $code];
 }
 
 /* ───────────── Carrito: líneas validadas contra el catálogo (precio y stock reales) ───────────── */

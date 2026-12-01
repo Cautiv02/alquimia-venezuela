@@ -11,11 +11,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $now = "updated_at = NOW()";
     if ($a === 'paid' && in_array($o['status'], ['pendiente', 'anulado'], true)) {
         $pdo->prepare("UPDATE ve_orders SET status = 'pagado', paid_at = NOW(), cancel_reason = NULL, $now WHERE id = :i")->execute([':i' => $id]);
-        $o = ve_order_by_id($id);
+        $o = ve_order_by_id($id); ve_ref_on_paid($o);
         flash_set('Pedido marcado como pagado.' . (ve_mail_paid($o) ? ' Se avisó al cliente por correo.' : ' (No se pudo enviar el correo al cliente.)'));
     } elseif ($a === 'deliver' && in_array($o['status'], ['pendiente', 'pagado'], true)) {
         $pdo->prepare("UPDATE ve_orders SET status = 'entregado', delivered_at = NOW(), paid_at = COALESCE(paid_at, NOW()), $now WHERE id = :i")->execute([':i' => $id]);
-        $o = ve_order_by_id($id);
+        $o = ve_order_by_id($id); ve_ref_on_paid($o);
         $ok = ve_mail_delivered($o, (string) ($_POST['message'] ?? ''));
         if ($ok) $pdo->prepare('UPDATE ve_orders SET review_requested_at = NOW() WHERE id = :i')->execute([':i' => $id]);
         flash_set('Pedido marcado como entregado.' . ($ok ? ' El correo al cliente incluye el enlace para dejar su reseña verificada.' : ' (No se pudo enviar el correo al cliente.)'));
@@ -42,6 +42,8 @@ admin_header('Pedido ' . $o['order_number']); flash_show(); ?>
     <table class="t" style="margin:0 0 10px"><tr><th>Producto</th><th>Cant.</th><th>Precio</th></tr>
       <?php foreach (ve_order_items($o) as $it): ?><tr><td><?= h($it['product_title']) ?><?= $it['variant_title'] !== '' ? '<br><span class="tag">' . h($it['variant_title']) . '</span>' : '' ?></td><td><?= (int) $it['qty'] ?></td><td>$<?= h(number_format((float) $it['unit_usd'] * (int) $it['qty'], 2)) ?></td></tr><?php endforeach; ?>
     </table>
+    <?php if ($o['ref_code']): ?><p class="tag">🎁 Código de referido: <b><?= h($o['ref_code']) ?></b><?= (float) $o['discount_usd'] > 0 ? ' · descuento −$' . h(number_format((float) $o['discount_usd'], 2)) : '' ?><?= ve_ref_enabled() ? ' · comisión al confirmar el pago: $' . h(number_format((float) $o['price_usd'] * ve_ref_commission_pct() / 100, 2)) : '' ?></p><?php endif; ?>
+    <?php if (($o['kind'] ?? '') === 'pack'): ?><p class="tag">📦 Paquete de revendedor (al marcarlo pagado, las licencias quedan en su panel).</p><?php endif; ?>
     <p>Monto: <b><?= h(ve_order_total_text($o)) ?></b><br><span class="tag">Método: <?= h(ve_method_label($o['method'])) ?> · Creado: <?= h(ve_fmt_dt($o['created_at'])) ?><?php if ($st === 'pendiente'): ?> · Vence: <?= h(date('d/m/Y H:i', ve_order_expires_at($o))) ?><?php endif; ?></span></p>
     <?php if ($o['paid_at']): ?><p class="tag">Pagado: <?= h(ve_fmt_dt($o['paid_at'])) ?></p><?php endif; ?>
     <?php if ($o['delivered_at']): ?><p class="tag">Entregado: <?= h(ve_fmt_dt($o['delivered_at'])) ?></p><?php endif; ?>

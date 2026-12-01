@@ -86,13 +86,14 @@ $ph = $order ? ve_phone_intl($order['phone']) : '';
         <tr><td><?= h($it['product_title']) ?><?php if ($it['variant_title'] !== ''): ?><small><?= h($it['variant_title']) ?><?= (int) $it['qty'] > 1 ? ' · ' . (int) $it['qty'] . ' × $' . h(number_format((float) $it['unit_usd'], 2)) : '' ?></small><?php elseif ((int) $it['qty'] > 1): ?><small><?= (int) $it['qty'] ?> × $<?= h(number_format((float) $it['unit_usd'], 2)) ?></small><?php endif; ?></td>
           <td>$<?= h(number_format((float) $it['unit_usd'] * (int) $it['qty'], 2)) ?></td></tr>
       <?php endforeach; ?>
+      <?php if ((float) $order['discount_usd'] > 0): ?><tr><td style="color:var(--teal)">Descuento por referido</td><td style="color:var(--teal)">−$<?= h(number_format((float) $order['discount_usd'], 2)) ?></td></tr><?php endif; ?>
     </table>
 
     <?php if ($st === 'entregado'): ?>
       <div class="alert ok"><b>¡Pedido entregado!</b> Revisa tu WhatsApp y tu correo (<?= h($order['email']) ?>): ahí está tu licencia con las instrucciones. Si necesitas soporte para instalarla o activarla, <?= h(ve_support_phrase()) ?>.</div>
       <p><a class="btn-sec" href="<?= h(ve_review_link((int) $order['id'])) ?>">⭐ Dejar mi opinión (compra verificada)</a></p>
     <?php elseif ($st === 'pagado'): ?>
-      <div class="alert ok"><b>Pago confirmado ✅.</b> Estamos preparando tu entrega; te la enviamos por WhatsApp y correo en cuanto esté lista.</div>
+      <div class="alert ok"><b>Pago confirmado ✅.</b> <?= ($order['kind'] ?? 'normal') === 'pack' ? 'Tus licencias ya están disponibles en tu <a href="venezuela-revendedor.php">panel de revendedor</a>.' : 'Estamos preparando tu entrega; te la enviamos por WhatsApp y correo en cuanto esté lista.' ?></div>
     <?php elseif ($st === 'anulado'): ?>
       <div class="alert err"><b>Este pedido fue cancelado</b><?= $order['cancel_reason'] ? ' (' . h($order['cancel_reason']) . ')' : '' ?>.</div>
       <p>Si ya pagaste, escríbenos por WhatsApp con tu comprobante y lo reactivamos. Si no, puedes hacer un pedido nuevo.</p>

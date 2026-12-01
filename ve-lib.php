@@ -68,7 +68,7 @@ function ve_db_ready(): bool {
 
 function ve_ensure_schema(PDO $pdo): void {
     $marker = __DIR__ . '/ve-schema.ok';
-    if (is_file($marker) && trim((string) @file_get_contents($marker)) === '8') return;
+    if (is_file($marker) && trim((string) @file_get_contents($marker)) === '9') return;
     $t = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     $pdo->exec("CREATE TABLE IF NOT EXISTS ve_settings (k VARCHAR(60) NOT NULL PRIMARY KEY, v TEXT NOT NULL)$t");
     $pdo->exec("CREATE TABLE IF NOT EXISTS ve_products (
@@ -118,7 +118,8 @@ function ve_ensure_schema(PDO $pdo): void {
     }
     foreach (['short_desc VARCHAR(300) NULL', 'long_desc TEXT NULL', 'extras TEXT NULL'] as $col) { try { $pdo->exec('ALTER TABLE ve_products ADD COLUMN ' . $col); } catch (Throwable $e) { /* ya existe */ } }
     ve_stats_ensure_table($pdo);
-    @file_put_contents($marker, '8');
+    ve_extra_ensure_tables($pdo);
+    @file_put_contents($marker, '9');
 }
 
 /* ───────────── Ajustes (editables en el panel) ───────────── */
@@ -136,6 +137,10 @@ function ve_setting_defaults(): array {
         'support_email'    => 'info@digital-alquimia.com',  // el soporte técnico es por correo (no por WhatsApp)
         'support_url'      => '',       // plataforma de tickets (cuando exista); vacío = se usa el correo
         'info_box'         => '',       // caja informativa bajo la foto del producto (JSON); vacío = texto de ejemplo
+        'ref_enabled'      => '1',      // programa de referidos activo
+        'ref_discount_pct' => '10',     // % de descuento para el amigo referido (primera compra)
+        'ref_commission_pct' => '10',   // % del pedido que gana quien refiere (saldo a favor)
+        'ref_min_payout_bs'=> '1000',   // mínimo en Bs para poder cobrar el saldo
         'clp_per_usd'      => '',       // solo para sugerir precios en USD desde los precios en CLP (opcional)
     ];
 }
@@ -437,6 +442,7 @@ function ve_items_html(array $o): string {
             . ((int) $it['qty'] > 1 ? ' <b>×' . (int) $it['qty'] . '</b>' : '') . '</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">'
             . number_format((float) $it['unit_usd'] * (int) $it['qty'], 2) . ' USD</td></tr>';
     }
+    if ((float) ($o['discount_usd'] ?? 0) > 0) $rows .= '<tr><td style="padding:6px 0;color:#2a7d74">Descuento por referido</td><td style="padding:6px 0;text-align:right;color:#2a7d74">−' . number_format((float) $o['discount_usd'], 2) . ' USD</td></tr>';
     return '<table style="width:100%;border-collapse:collapse;font-size:14px;margin:8px 0">' . $rows . '</table>';
 }
 
@@ -589,8 +595,9 @@ function ve_review_stats(): array {
 function ve_mail_paid(array $o): bool {
     return ve_send_mail($o['email'], 'Pago confirmado — pedido ' . $o['order_number'], ve_mail_html(
         '<p>Hola ' . h($o['name']) . ', ¡recibimos tu pago del pedido <b>' . h($o['order_number']) . '</b>!</p>' . ve_items_html($o)
-        . '<p>Estamos preparando tu entrega. Te la enviamos por WhatsApp y correo en cuanto esté lista.</p>'
-        . ve_mail_button(ve_pay_url($o), 'Ver el estado de mi pedido')), VE_NOTIFY_EMAIL);
+        . (($o['kind'] ?? 'normal') === 'pack'
+            ? '<p>Tus licencias ya están disponibles en tu panel de revendedor: actívalas de una en una cuando las vendas.</p>' . ve_mail_button(ve_site_url() . '/venezuela-revendedor.php', 'Ir a mi panel')
+            : '<p>Estamos preparando tu entrega. Te la enviamos por WhatsApp y correo en cuanto esté lista.</p>' . ve_mail_button(ve_pay_url($o), 'Ver el estado de mi pedido'))), VE_NOTIFY_EMAIL);
 }
 function ve_mail_delivered(array $o, string $message = ''): bool {
     $extra = trim($message) !== '' ? '<div style="background:#f6f2e6;padding:12px 14px;border-radius:8px;">' . nl2br(h($message)) . '</div>' : '';
@@ -599,3 +606,4 @@ function ve_mail_delivered(array $o, string $message = ''): bool {
         . $extra . '<p>Si necesitas soporte para instalar o activar, ' . h(ve_support_phrase()) . ': el soporte está incluido.</p>'
         . ve_mail_button(ve_review_link((int) $o['id']), 'Dejar mi opinión (compra verificada)')), VE_NOTIFY_EMAIL);
 }
+require_once __DIR__ . '/ve-extra.php';

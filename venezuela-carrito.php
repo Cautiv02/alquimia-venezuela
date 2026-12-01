@@ -47,6 +47,17 @@ if ($ready && count($lines) !== count(ve_cart_raw())) ve_cart_save(array_column(
 $err = (string) ($_GET['error'] ?? '');
 $bsTotal = bs($total, $rate);
 $nUnits = array_sum(array_column($lines, 'qty'));
+// Código de referido (de la cookie o del campo "Aplicar"): se muestra el descuento estimado; se valida al hacer el pedido
+$refCode = ''; $refDisc = 0.0; $refInfo = '';
+if ($ready && ve_ref_enabled() && ve_ref_discount_pct() > 0) {
+    $try = strtoupper(trim((string) ($_GET['ref'] ?? ve_ref_cookie())));
+    if ($try !== '') {
+        if (ve_ref_valid_format($try) && ve_referrer_by_code($try)) { $refCode = $try; $refDisc = round($total * ve_ref_discount_pct() / 100, 2); }
+        else $refInfo = 'Ese código de referido no existe.';
+    }
+}
+$totalNet = round($total - $refDisc, 2);
+$bsTotal = bs($totalNet, $rate);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -98,6 +109,13 @@ $nUnits = array_sum(array_column($lines, 'qty'));
     </form>
     <form id="clear-form" method="post" action="venezuela-carrito.php" onsubmit="return confirm('¿Vaciar el carrito?')"><input type="hidden" name="action" value="clear"></form>
 
+    <?php if ($ready && ve_ref_enabled() && ve_ref_discount_pct() > 0): ?>
+    <form method="get" action="venezuela-carrito.php" class="panel" style="padding:14px 16px">
+      <label for="ref-in" style="font-size:.86rem;font-weight:600">¿Tienes un código de referido?</label>
+      <div style="display:flex;gap:8px;margin-top:6px"><input id="ref-in" type="text" name="ref" value="<?= h($refCode) ?>" maxlength="16" placeholder="Ej.: AB12CDE" style="flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:8px;text-transform:uppercase"><button class="btn-sec" type="submit">Aplicar</button></div>
+      <?php if ($refInfo !== ''): ?><small style="color:#b3402a"><?= h($refInfo) ?></small><?php endif; ?>
+    </form>
+    <?php endif; ?>
     <?php if ($methods): ?>
     <form method="post" action="venezuela-pedido.php" class="panel buy-box cart-checkout" id="checkout-form">
       <h3>Tus datos y el pago</h3>
@@ -111,8 +129,10 @@ $nUnits = array_sum(array_column($lines, 'qty'));
             <span><b><?= $m === 'binance' ? 'Binance Pay (USDT)' : 'PagoMóvil (Bs)' ?></b><span><?= $m === 'binance' ? 'Pagas el monto en dólares' : 'A tasa BCV del día' ?></span></span></label>
         <?php endforeach; ?>
       </div>
+      <input type="hidden" name="ref" value="<?= h($refCode) ?>">
+      <?php if ($refDisc > 0): ?><div class="alert ok" style="margin:0 0 10px">🎁 Código <b><?= h($refCode) ?></b>: <?= h(rtrim(rtrim(number_format(ve_ref_discount_pct(), 1), '0'), '.')) ?>% de descuento en tu primera compra (−$<?= h(number_format($refDisc, 2)) ?>).</div><?php endif; ?>
       <div class="buy-total"><span>Total (<?= (int) $nUnits ?> <?= $nUnits === 1 ? 'licencia' : 'licencias' ?>)</span>
-        <span style="text-align:right"><span class="t-usd">$<?= h(number_format($total, 2)) ?> USD</span><?php if ($bsTotal): ?><br><span class="t-bs" id="t-bs"><?= h($bsTotal) ?> (tasa BCV del momento)</span><?php endif; ?></span></div>
+        <span style="text-align:right"><span class="t-usd">$<?= h(number_format($totalNet, 2)) ?> USD</span><?php if ($bsTotal): ?><br><span class="t-bs" id="t-bs"><?= h($bsTotal) ?> (tasa BCV del momento)</span><?php endif; ?></span></div>
       <button class="btn-buy" type="submit">Hacer pedido</button>
       <p style="font-size:.76rem;color:var(--ash);text-align:center;margin:10px 0 0">Un solo pago por todo el carrito. Tienes <?= (int) ve_pay_hours() ?> horas para pagar; si no hay pago ni comprobante, se cancela solo.</p>
     </form>
