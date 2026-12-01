@@ -195,17 +195,21 @@ function ve_reseller_balance(int $rid): array {
 function ve_pct_text(float $n): string { return rtrim(rtrim(number_format($n, 1), '0'), '.'); }
 function ve_reseller_min(): int { return max(0, (int) ve_setting('reseller_min_units')); }
 
-/** Tarjetas "Recomienda y gana" y "Vende licencias" para la portada. */
+/** Texto editable: escapa el HTML, convierte **negrita** y reemplaza {descuento}, {comision} y {minimo}. */
+function ve_promo_text(string $t): string {
+    $t = h($t);
+    $t = preg_replace('/\*\*(.+?)\*\*/su', '<b>$1</b>', $t);
+    return strtr($t, ['{descuento}' => h(ve_pct_text(ve_ref_discount_pct())), '{comision}' => h(ve_pct_text(ve_ref_commission_pct())), '{minimo}' => (string) max(1, ve_reseller_min())]);
+}
+/** Tarjetas de referidos y revendedores para la portada (textos editables en el panel). */
 function ve_promo_cards_html(): string {
     if (ve_setting('promo_cards') !== '1') return '';
-    $refOn = ve_ref_enabled() && ve_ref_discount_pct() > 0; $min = ve_reseller_min();
+    $refOn = ve_ref_enabled() && ve_ref_discount_pct() > 0;
     $cards = '';
-    if ($refOn) $cards .= '<div class="promo-card"><span class="promo-ic">🎁</span><h3>Recomienda y gana</h3>'
-        . '<p>Tu amigo ahorra <b>' . h(ve_pct_text(ve_ref_discount_pct())) . '%</b> en su primera licencia y tú ganas <b>' . h(ve_pct_text(ve_ref_commission_pct())) . '%</b> de su compra como saldo, que cobras en bolívares.</p>'
-        . '<a class="btn-sec" href="venezuela-referidos.php">Obtener mi código</a></div>';
-    $cards .= '<div class="promo-card"><span class="promo-ic">📦</span><h3>Vende licencias originales</h3>'
-        . '<p>Compra paquetes a <b>precio mayorista</b>' . ($min > 0 ? ' (desde ' . $min . ' licencias)' : '') . ' y actívalas una a una según las vendas.</p>'
-        . '<a class="btn-sec" href="venezuela-revendedores.php">Hazte revendedor</a></div>';
+    if ($refOn) $cards .= '<div class="promo-card"><span class="promo-ic">🎁</span><h3>' . h(ve_setting('promo_ref_title')) . '</h3><p>' . ve_promo_text(ve_setting('promo_ref_text')) . '</p>'
+        . '<a class="btn-sec" href="venezuela-referidos.php">' . h(ve_setting('promo_ref_btn')) . '</a></div>';
+    $cards .= '<div class="promo-card"><span class="promo-ic">📦</span><h3>' . h(ve_setting('promo_rs_title')) . '</h3><p>' . ve_promo_text(ve_setting('promo_rs_text')) . '</p>'
+        . '<a class="btn-sec" href="venezuela-revendedores.php">' . h(ve_setting('promo_rs_btn')) . '</a></div>';
     return '<section class="section"><div class="wrap"><div class="promo-grid">' . $cards . '</div></div></section>';
 }
 

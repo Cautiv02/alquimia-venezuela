@@ -143,6 +143,10 @@ function ve_setting_defaults(): array {
         'ref_min_payout_bs'=> '1000',   // mínimo en Bs para poder cobrar el saldo
         'promo_cards'      => '1',      // tarjetas de referidos y revendedores en la portada
         'reseller_min_units'=> '5',     // mínimo de licencias por pedido de paquete (0 = sin mínimo)
+        'promo_ref_title'  => 'Recomienda y gana', 'promo_ref_btn' => 'Obtener mi código',
+        'promo_ref_text'   => 'Tu amigo ahorra **{descuento}%** en su primera licencia y tú ganas **{comision}%** de su compra como saldo, que cobras en bolívares.',
+        'promo_rs_title'   => 'Vende licencias originales', 'promo_rs_btn' => 'Hazte revendedor',
+        'promo_rs_text'    => 'Compra paquetes a **precio mayorista** (desde {minimo} licencias) y actívalas una a una según las vendas.',
         'clp_per_usd'      => '',       // solo para sugerir precios en USD desde los precios en CLP (opcional)
     ];
 }

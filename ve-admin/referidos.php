@@ -8,6 +8,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ve_settings_save(['ref_enabled' => !empty($_POST['ref_enabled']) ? '1' : '0', 'ref_discount_pct' => $num('ref_discount_pct', 50), 'ref_commission_pct' => $num('ref_commission_pct', 50),
             'ref_min_payout_bs' => (string) max(0, (int) ($_POST['ref_min_payout_bs'] ?? 0)),
             'promo_cards' => !empty($_POST['promo_cards']) ? '1' : '0', 'reseller_min_units' => (string) max(0, min(200, (int) ($_POST['reseller_min_units'] ?? 0)))]);
+        $d = ve_setting_defaults(); $t = [];
+        foreach (['promo_ref_title' => 80, 'promo_ref_text' => 300, 'promo_ref_btn' => 40, 'promo_rs_title' => 80, 'promo_rs_text' => 300, 'promo_rs_btn' => 40] as $k => $max) {
+            $v = trim(mb_substr(preg_replace('/\s+/u', ' ', (string) ($_POST[$k] ?? '')), 0, $max)); $t[$k] = $v !== '' ? $v : $d[$k];
+        }
+        ve_settings_save($t);
         flash_set('Ajustes de referidos guardados.');
     } elseif (in_array($a, ['paid', 'reject'], true)) {
         $pid = (int) ($_POST['id'] ?? 0);
@@ -47,6 +52,16 @@ admin_header('Referidos'); flash_show(); ?>
     <h2 style="margin-top:18px">Promoción en la portada</h2>
     <p><label><input type="checkbox" name="promo_cards" value="1" <?= ve_setting('promo_cards') === '1' ? 'checked' : '' ?>> Mostrar las tarjetas «Recomienda y gana» y «Hazte revendedor» en la portada</label></p>
     <div class="field"><label>Mínimo de licencias por pedido de revendedor (0 = sin mínimo)</label><input type="number" min="0" max="200" name="reseller_min_units" value="<?= h(ve_setting('reseller_min_units')) ?>"></div>
+    <h2 style="margin-top:18px">Textos de las tarjetas</h2>
+    <p class="tag" style="margin-top:0">Escribe **así** para negrita. Puedes usar {descuento}, {comision} y {minimo}: se reemplazan por los valores de arriba. Si dejas un campo vacío, vuelve el texto original.</p>
+    <div class="grid2">
+      <div><div class="field"><label>Tarjeta de referidos — título</label><input type="text" name="promo_ref_title" maxlength="80" value="<?= h(ve_setting('promo_ref_title')) ?>"></div>
+        <div class="field"><label>Texto</label><textarea name="promo_ref_text" rows="3" maxlength="300"><?= h(ve_setting('promo_ref_text')) ?></textarea></div>
+        <div class="field"><label>Botón</label><input type="text" name="promo_ref_btn" maxlength="40" value="<?= h(ve_setting('promo_ref_btn')) ?>"></div></div>
+      <div><div class="field"><label>Tarjeta de revendedores — título</label><input type="text" name="promo_rs_title" maxlength="80" value="<?= h(ve_setting('promo_rs_title')) ?>"></div>
+        <div class="field"><label>Texto</label><textarea name="promo_rs_text" rows="3" maxlength="300"><?= h(ve_setting('promo_rs_text')) ?></textarea></div>
+        <div class="field"><label>Botón</label><input type="text" name="promo_rs_btn" maxlength="40" value="<?= h(ve_setting('promo_rs_btn')) ?>"></div></div>
+    </div>
     <button class="btn-a">Guardar</button> <a class="btn-a ghost" href="../venezuela-referidos.php" target="_blank">Ver página pública</a>
   </form>
   <p class="tag" style="margin-top:10px">La comisión se suma cuando marcas el pedido como pagado o entregado. El código solo lo obtienen clientes con una compra confirmada.</p>
