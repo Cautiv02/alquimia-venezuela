@@ -91,7 +91,7 @@ foreach ($secs as $si => $sec):
   $items = $bySec[(int) $sec['id']];
   if (!$items && $si > 0) continue; ?>
 <section class="section" id="<?= $si === 0 ? 'catalogo' : 'seccion-' . (int) $sec['id'] ?>">
-  <div class="wrap">
+  <div class="wrap wrap-wide">
     <div class="section-head">
       <h2 class="section-title"><?= h($sec['title']) ?></h2>
       <?php foreach (preg_split('/\R+/', trim((string) $sec['note'])) as $ln): if (trim($ln) === '') continue; ?><p class="section-note"><?= h($ln) ?></p><?php endforeach; ?>
