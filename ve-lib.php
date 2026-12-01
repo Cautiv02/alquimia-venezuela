@@ -147,6 +147,13 @@ function ve_setting_defaults(): array {
         'promo_ref_text'   => 'Tu amigo ahorra **{descuento}%** en su primera licencia y tú ganas **{comision}%** de su compra como saldo, que cobras en bolívares.',
         'promo_rs_title'   => 'Vende licencias originales', 'promo_rs_btn' => 'Hazte revendedor',
         'promo_rs_text'    => 'Compra paquetes a **precio mayorista** (desde {minimo} licencias) y actívalas una a una según las vendas.',
+        'page_ref_title'   => 'Programa de referidos',
+        'page_ref_intro'   => 'Recomienda Alquimia Digital a tus amigos: **ellos ahorran {descuento}%** en su primera compra y **tú ganas {comision}%** de lo que paguen, como saldo a favor.',
+        'page_ref_steps'   => "Pide tu código con el correo de tu compra.\nComparte tu enlace con tus amigos.\nCuando su pago se confirme, el saldo se suma a tu cuenta.\nAl llegar a **Bs. {minimo_bs}** puedes cobrarlo por PagoMóvil.",
+        'page_ref_note'    => 'Disponible para clientes con al menos una compra confirmada. El descuento aplica solo a la primera compra del amigo y no se puede usar con tu propio código.',
+        'page_rs_title'    => 'Revendedores',
+        'page_rs_intro'    => 'Compra **paquetes de licencias a precio mayorista** (por ejemplo, 10 de Windows 11) y actívalas **una por una** a medida que las vendes.',
+        'page_rs_points'   => "Precios especiales por producto, visibles al iniciar sesión.\nPagas el paquete por Binance Pay (USDT) o PagoMóvil, como cualquier pedido.\nCuando vendes, solicitas la activación desde tu panel con los datos de tu cliente.\nHistorial de activaciones y licencias disponibles siempre a la vista.",
         'clp_per_usd'      => '',       // solo para sugerir precios en USD desde los precios en CLP (opcional)
     ];
 }

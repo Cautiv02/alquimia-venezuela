@@ -9,8 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'ref_min_payout_bs' => (string) max(0, (int) ($_POST['ref_min_payout_bs'] ?? 0)),
             'promo_cards' => !empty($_POST['promo_cards']) ? '1' : '0', 'reseller_min_units' => (string) max(0, min(200, (int) ($_POST['reseller_min_units'] ?? 0)))]);
         $d = ve_setting_defaults(); $t = [];
-        foreach (['promo_ref_title' => 80, 'promo_ref_text' => 300, 'promo_ref_btn' => 40, 'promo_rs_title' => 80, 'promo_rs_text' => 300, 'promo_rs_btn' => 40] as $k => $max) {
+        foreach (['page_ref_title' => 80, 'page_ref_intro' => 400, 'page_rs_title' => 80, 'page_rs_intro' => 400, 'promo_ref_title' => 80, 'promo_ref_text' => 300, 'promo_ref_btn' => 40, 'promo_rs_title' => 80, 'promo_rs_text' => 300, 'promo_rs_btn' => 40] as $k => $max) {
             $v = trim(mb_substr(preg_replace('/\s+/u', ' ', (string) ($_POST[$k] ?? '')), 0, $max)); $t[$k] = $v !== '' ? $v : $d[$k];
+        }
+        foreach (['page_ref_steps' => 800, 'page_ref_note' => 400, 'page_rs_points' => 800] as $k => $max) {
+            $v = trim(mb_substr(str_replace("\r", '', (string) ($_POST[$k] ?? '')), 0, $max)); $t[$k] = $v !== '' ? $v : $d[$k];
         }
         ve_settings_save($t);
         flash_set('Ajustes de referidos guardados.');
@@ -61,6 +64,17 @@ admin_header('Referidos'); flash_show(); ?>
       <div><div class="field"><label>Tarjeta de revendedores — título</label><input type="text" name="promo_rs_title" maxlength="80" value="<?= h(ve_setting('promo_rs_title')) ?>"></div>
         <div class="field"><label>Texto</label><textarea name="promo_rs_text" rows="3" maxlength="300"><?= h(ve_setting('promo_rs_text')) ?></textarea></div>
         <div class="field"><label>Botón</label><input type="text" name="promo_rs_btn" maxlength="40" value="<?= h(ve_setting('promo_rs_btn')) ?>"></div></div>
+    </div>
+    <h2 style="margin-top:18px">Páginas «Programa de referidos» y «Revendedores»</h2>
+    <p class="tag" style="margin-top:0">Mismas reglas: **negrita**, {descuento}, {comision}, {minimo} (licencias) y {minimo_bs} (Bs de cobro). En las listas, un punto por línea.</p>
+    <div class="grid2">
+      <div><div class="field"><label>Referidos — título</label><input type="text" name="page_ref_title" maxlength="80" value="<?= h(ve_setting('page_ref_title')) ?>"></div>
+        <div class="field"><label>Introducción</label><textarea name="page_ref_intro" rows="3"><?= h(ve_setting('page_ref_intro')) ?></textarea></div>
+        <div class="field"><label>Pasos (uno por línea)</label><textarea name="page_ref_steps" rows="5"><?= h(ve_setting('page_ref_steps')) ?></textarea></div>
+        <div class="field"><label>Nota al pie</label><textarea name="page_ref_note" rows="3"><?= h(ve_setting('page_ref_note')) ?></textarea></div></div>
+      <div><div class="field"><label>Revendedores — título</label><input type="text" name="page_rs_title" maxlength="80" value="<?= h(ve_setting('page_rs_title')) ?>"></div>
+        <div class="field"><label>Introducción</label><textarea name="page_rs_intro" rows="3"><?= h(ve_setting('page_rs_intro')) ?></textarea></div>
+        <div class="field"><label>Beneficios (uno por línea)</label><textarea name="page_rs_points" rows="6"><?= h(ve_setting('page_rs_points')) ?></textarea></div></div>
     </div>
     <button class="btn-a">Guardar</button> <a class="btn-a ghost" href="../venezuela-referidos.php" target="_blank">Ver página pública</a>
   </form>

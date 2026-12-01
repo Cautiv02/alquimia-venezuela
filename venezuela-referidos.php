@@ -87,25 +87,20 @@ if ($ready && $me) {
 <body>
 <?php include __DIR__ . '/venezuela-header.php'; ?>
 <div class="wrap" style="max-width:820px;padding-top:28px;padding-bottom:50px">
-  <h1 class="cart-title">Programa de referidos</h1>
+  <h1 class="cart-title"><?= h(ve_setting('page_ref_title')) ?></h1>
   <?php if ($msg !== ''): ?><div class="alert <?= $msgErr ? 'err' : 'ok' ?>"><?= h($msg) ?></div><?php endif; ?>
 <?php if (!$ready || !ve_ref_enabled()): ?>
   <div class="panel"><p class="lead" style="margin:0">El programa de referidos no está disponible por ahora.</p></div>
 <?php elseif (!$me): ?>
   <div class="panel">
-    <p class="lead" style="margin:0 0 12px">Recomienda Alquimia Digital a tus amigos: <b>ellos ahorran <?= h($disc) ?>%</b> en su primera compra y <b>tú ganas <?= h($comm) ?>%</b> de lo que paguen, como saldo a favor.</p>
-    <ol style="margin:0 0 12px 18px;line-height:1.7;color:var(--text-dim)">
-      <li>Pide tu código con el correo de tu compra.</li>
-      <li>Comparte tu enlace con tus amigos.</li>
-      <li>Cuando su pago se confirme, el saldo se suma a tu cuenta.</li>
-      <li>Al llegar a <b>Bs. <?= h(number_format($minBs, 0, ',', '.')) ?></b> puedes cobrarlo por PagoMóvil.</li>
-    </ol>
+    <p class="lead" style="margin:0 0 12px"><?= ve_promo_text(ve_setting('page_ref_intro')) ?></p>
+    <ol style="margin:0 0 12px 18px;line-height:1.7;color:var(--text-dim)"><?php foreach (ve_promo_lines(ve_setting('page_ref_steps')) as $ln): ?><li><?= $ln ?></li><?php endforeach; ?></ol>
     <form method="post" action="venezuela-referidos.php" style="display:flex;gap:8px;flex-wrap:wrap">
       <input type="hidden" name="action" value="access"><div class="hp"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
       <input type="email" name="email" required maxlength="190" placeholder="Correo que usaste al comprar" style="flex:1;min-width:230px;padding:11px 14px;border:1px solid var(--line);border-radius:8px">
       <button class="btn-buy" type="submit" style="width:auto;padding:11px 20px">Recibir mi código</button>
     </form>
-    <p style="font-size:.78rem;color:var(--ash);margin:10px 0 0">Disponible para clientes con al menos una compra confirmada. El descuento aplica solo a la primera compra del amigo y no se puede usar con tu propio código.</p>
+    <p style="font-size:.78rem;color:var(--ash);margin:10px 0 0"><?= ve_promo_text(ve_setting('page_ref_note')) ?></p>
   </div>
 <?php else: ?>
   <div class="panel" style="margin-bottom:16px">

@@ -61,15 +61,10 @@ if ($ready && ve_rs_current()) { header('Location: venezuela-revendedor.php'); e
 <body>
 <?php include __DIR__ . '/venezuela-header.php'; ?>
 <div class="wrap" style="max-width:860px;padding-top:28px;padding-bottom:50px">
-  <h1 class="cart-title">Revendedores</h1>
+  <h1 class="cart-title"><?= h(ve_setting('page_rs_title')) ?></h1>
   <div class="panel" style="margin-bottom:16px">
-    <p class="lead" style="margin:0 0 10px">Compra <b>paquetes de licencias a precio mayorista</b> (por ejemplo, 10 de Windows 11) y actívalas <b>una por una</b> a medida que las vendes.</p>
-    <ul style="margin:0 0 0 18px;line-height:1.7;color:var(--text-dim)">
-      <li>Precios especiales por producto, visibles al iniciar sesión.</li>
-      <li>Pagas el paquete por Binance Pay (USDT) o PagoMóvil, como cualquier pedido.</li>
-      <li>Cuando vendes, solicitas la activación desde tu panel con los datos de tu cliente.</li>
-      <li>Historial de activaciones y licencias disponibles siempre a la vista.</li>
-    </ul>
+    <p class="lead" style="margin:0 0 10px"><?= ve_promo_text(ve_setting('page_rs_intro')) ?></p>
+    <ul style="margin:0 0 0 18px;line-height:1.7;color:var(--text-dim)"><?php foreach (ve_promo_lines(ve_setting('page_rs_points')) as $ln): ?><li><?= $ln ?></li><?php endforeach; ?></ul>
   </div>
 <?php if (!$ready): ?><div class="panel"><p class="lead" style="margin:0">El área de revendedores no está disponible por ahora.</p></div>
 <?php else: ?>

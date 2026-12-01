@@ -199,7 +199,7 @@ function ve_reseller_min(): int { return max(0, (int) ve_setting('reseller_min_u
 function ve_promo_text(string $t): string {
     $t = h($t);
     $t = preg_replace('/\*\*(.+?)\*\*/su', '<b>$1</b>', $t);
-    return strtr($t, ['{descuento}' => h(ve_pct_text(ve_ref_discount_pct())), '{comision}' => h(ve_pct_text(ve_ref_commission_pct())), '{minimo}' => (string) max(1, ve_reseller_min())]);
+    return strtr($t, ['{descuento}' => h(ve_pct_text(ve_ref_discount_pct())), '{comision}' => h(ve_pct_text(ve_ref_commission_pct())), '{minimo}' => (string) max(1, ve_reseller_min()), '{minimo_bs}' => h(number_format(ve_ref_min_bs(), 0, ',', '.'))]);
 }
 /** Tarjetas de referidos y revendedores para la portada (textos editables en el panel). */
 function ve_promo_cards_html(): string {
@@ -222,3 +222,6 @@ function ve_referral_mail_block(array $o): string {
         . h(ve_pct_text(ve_ref_discount_pct())) . '% en su primera compra y tú ganas ' . h(ve_pct_text(ve_ref_commission_pct())) . '% como saldo a favor.<br>'
         . '<a href="' . h(ve_referrer_url($r)) . '">Ver mi panel de referidos</a></div>';
 }
+
+/** Líneas de un campo de texto (una por línea), ya con formato, para listas editables. */
+function ve_promo_lines(string $t): array { $o = []; foreach (preg_split('/\R+/', trim($t)) as $l) { if (trim($l) !== '') $o[] = ve_promo_text(trim($l)); } return $o; }
