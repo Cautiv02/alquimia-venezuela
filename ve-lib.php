@@ -141,6 +141,8 @@ function ve_setting_defaults(): array {
         'ref_discount_pct' => '10',     // % de descuento para el amigo referido (primera compra)
         'ref_commission_pct' => '10',   // % del pedido que gana quien refiere (saldo a favor)
         'ref_min_payout_bs'=> '1000',   // mínimo en Bs para poder cobrar el saldo
+        'promo_cards'      => '1',      // tarjetas de referidos y revendedores en la portada
+        'reseller_min_units'=> '5',     // mínimo de licencias por pedido de paquete (0 = sin mínimo)
         'clp_per_usd'      => '',       // solo para sugerir precios en USD desde los precios en CLP (opcional)
     ];
 }
@@ -603,7 +605,7 @@ function ve_mail_delivered(array $o, string $message = ''): bool {
     $extra = trim($message) !== '' ? '<div style="background:#f6f2e6;padding:12px 14px;border-radius:8px;">' . nl2br(h($message)) . '</div>' : '';
     return ve_send_mail($o['email'], 'Tu pedido ' . $o['order_number'] . ' fue entregado', ve_mail_html(
         '<p>Hola ' . h($o['name']) . ', tu pedido <b>' . h($o['order_number']) . '</b> ya fue entregado:</p>' . ve_items_html($o) . '<p> Revisa tu WhatsApp: ahí tienes tu licencia con las instrucciones.</p>'
-        . $extra . '<p>Si necesitas soporte para instalar o activar, ' . h(ve_support_phrase()) . ': el soporte está incluido.</p>'
+        . $extra . ve_referral_mail_block($o) . '<p>Si necesitas soporte para instalar o activar, ' . h(ve_support_phrase()) . ': el soporte está incluido.</p>'
         . ve_mail_button(ve_review_link((int) $o['id']), 'Dejar mi opinión (compra verificada)')), VE_NOTIFY_EMAIL);
 }
 require_once __DIR__ . '/ve-extra.php';

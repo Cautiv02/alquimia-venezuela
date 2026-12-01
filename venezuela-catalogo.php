@@ -123,6 +123,8 @@ foreach ($secs as $si => $sec):
 </section>
 <?php endforeach; ?>
 
+<?= ve_promo_cards_html() ?>
+
 <section class="section on-paper" id="como-comprar">
   <div class="wrap">
     <div class="section-head">

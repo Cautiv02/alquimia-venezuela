@@ -227,6 +227,9 @@
     width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font-family: var(--sans); font-size: 0.92rem; background: #fff; color: var(--text); }
   .field input:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
   .field small { display: block; color: var(--ash); font-size: 0.75rem; margin-top: 4px; }
+  .promo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .promo-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 22px; box-shadow: 0 6px 22px rgba(30,40,50,0.05); }
+  .promo-card h3 { font-family: var(--serif); font-size: 1.15rem; margin: 6px 0 8px; } .promo-card p { margin: 0 0 14px; color: var(--text-dim); line-height: 1.55; font-size: .93rem; } .promo-ic { font-size: 1.6rem; }
   .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
   .pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
   .pay-method { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; background: #fff; display: flex; gap: 10px; align-items: flex-start; }

@@ -33,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $method = (string) ($_POST['method'] ?? '');
         if (!$lines) ve_rs_back('Elige al menos un producto y la cantidad de licencias.', true);
+        if (ve_reseller_min() > 0 && array_sum(array_column($lines, 'qty')) < ve_reseller_min()) ve_rs_back('El pedido mínimo de revendedor es de ' . ve_reseller_min() . ' licencias en total.', true);
         if (count($lines) > 20) ve_rs_back('Máximo 20 productos distintos por pedido.', true);
         if (!ve_method_enabled($method)) ve_rs_back('Elige un medio de pago disponible.', true);
         $rate = get_bcv_rate();
@@ -128,7 +129,7 @@ $avail = array_filter($bal, function ($b) { return $b['bought'] - $b['used'] > 0
     <h3 style="font-family:var(--serif);margin:0 0 4px">Comprar paquetes (precio mayorista)</h3>
     <?php if (!$cat): ?><p class="lead" style="margin:6px 0 0">Los precios mayoristas se están actualizando. Vuelve pronto o escríbenos.</p>
     <?php else: ?>
-    <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-dim)">Indica cuántas licencias quieres de cada opción. Pagas todo en un solo pedido y, al confirmarse el pago, quedan en tu saldo.</p>
+    <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-dim)">Indica cuántas licencias quieres de cada opción<?= ve_reseller_min() > 0 ? ' (mínimo ' . ve_reseller_min() . ' en total)' : '' ?>. Pagas todo en un solo pedido y, al confirmarse el pago, quedan en tu saldo.</p>
     <input type="hidden" name="action" value="buy"><?= ve_rs_csrf_field() ?>
     <table class="pay-items"><?php foreach ($cat as $vid => $c): ?><tr>
       <td><?= h($c['product']) ?><small><?= h($c['label']) ?> · público $<?= h(number_format($c['retail'], 2)) ?></small></td>

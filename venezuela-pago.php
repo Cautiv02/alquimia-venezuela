@@ -92,6 +92,8 @@ $ph = $order ? ve_phone_intl($order['phone']) : '';
     <?php if ($st === 'entregado'): ?>
       <div class="alert ok"><b>¡Pedido entregado!</b> Revisa tu WhatsApp y tu correo (<?= h($order['email']) ?>): ahí está tu licencia con las instrucciones. Si necesitas soporte para instalarla o activarla, <?= h(ve_support_phrase()) ?>.</div>
       <p><a class="btn-sec" href="<?= h(ve_review_link((int) $order['id'])) ?>">⭐ Dejar mi opinión (compra verificada)</a></p>
+      <?php $rf = (($order['kind'] ?? 'normal') === 'normal' && ve_ref_enabled() && ve_ref_discount_pct() > 0) ? ve_referrer_ensure((string) $order['email'], (string) $order['name']) : null; if ($rf): ?>
+      <div class="alert" style="border:1px solid var(--line)">🎁 <b>Recomiéndanos y gana.</b> Tu código: <b><?= h($rf['code']) ?></b>. Tu amigo ahorra <?= h(ve_pct_text(ve_ref_discount_pct())) ?>% y tú ganas <?= h(ve_pct_text(ve_ref_commission_pct())) ?>% como saldo. <a href="<?= h(ve_referrer_url($rf)) ?>">Ver mi panel</a></div><?php endif; ?>
     <?php elseif ($st === 'pagado'): ?>
       <div class="alert ok"><b>Pago confirmado ✅.</b> <?= ($order['kind'] ?? 'normal') === 'pack' ? 'Tus licencias ya están disponibles en tu <a href="venezuela-revendedor.php">panel de revendedor</a>.' : 'Estamos preparando tu entrega; te la enviamos por WhatsApp y correo en cuanto esté lista.' ?></div>
     <?php elseif ($st === 'anulado'): ?>

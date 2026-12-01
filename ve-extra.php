@@ -190,3 +190,31 @@ function ve_reseller_balance(int $rid): array {
     foreach ($st->fetchAll() as $r) { $v = (int) $r['variant_id']; if (isset($out[$v])) $out[$v]['used'] = (int) $r['n']; }
     return $out;
 }
+
+/* ═════════════════ PROMOCIÓN (portada, pago y correos) ═════════════════ */
+function ve_pct_text(float $n): string { return rtrim(rtrim(number_format($n, 1), '0'), '.'); }
+function ve_reseller_min(): int { return max(0, (int) ve_setting('reseller_min_units')); }
+
+/** Tarjetas "Recomienda y gana" y "Vende licencias" para la portada. */
+function ve_promo_cards_html(): string {
+    if (ve_setting('promo_cards') !== '1') return '';
+    $refOn = ve_ref_enabled() && ve_ref_discount_pct() > 0; $min = ve_reseller_min();
+    $cards = '';
+    if ($refOn) $cards .= '<div class="promo-card"><span class="promo-ic">🎁</span><h3>Recomienda y gana</h3>'
+        . '<p>Tu amigo ahorra <b>' . h(ve_pct_text(ve_ref_discount_pct())) . '%</b> en su primera licencia y tú ganas <b>' . h(ve_pct_text(ve_ref_commission_pct())) . '%</b> de su compra como saldo, que cobras en bolívares.</p>'
+        . '<a class="btn-sec" href="venezuela-referidos.php">Obtener mi código</a></div>';
+    $cards .= '<div class="promo-card"><span class="promo-ic">📦</span><h3>Vende licencias originales</h3>'
+        . '<p>Compra paquetes a <b>precio mayorista</b>' . ($min > 0 ? ' (desde ' . $min . ' licencias)' : '') . ' y actívalas una a una según las vendas.</p>'
+        . '<a class="btn-sec" href="venezuela-revendedores.php">Hazte revendedor</a></div>';
+    return '<section class="section"><div class="wrap"><div class="promo-grid">' . $cards . '</div></div></section>';
+}
+
+/** Bloque "recomienda" del correo de entrega (solo pedidos normales de clientes con compra confirmada). */
+function ve_referral_mail_block(array $o): string {
+    if (($o['kind'] ?? 'normal') !== 'normal' || !ve_ref_enabled() || ve_ref_discount_pct() <= 0) return '';
+    try { $r = ve_referrer_ensure((string) $o['email'], (string) $o['name']); } catch (Throwable $e) { return ''; }
+    if (!$r) return '';
+    return '<div style="border:1px solid #eadfc4;border-radius:8px;padding:12px 14px;margin:14px 0"><b>🎁 Recomiéndanos y gana</b><br>Tu código: <b>' . h($r['code']) . '</b>. Tu amigo ahorra '
+        . h(ve_pct_text(ve_ref_discount_pct())) . '% en su primera compra y tú ganas ' . h(ve_pct_text(ve_ref_commission_pct())) . '% como saldo a favor.<br>'
+        . '<a href="' . h(ve_referrer_url($r)) . '">Ver mi panel de referidos</a></div>';
+}

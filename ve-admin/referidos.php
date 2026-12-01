@@ -6,7 +6,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($a === 'settings') {
         $num = function ($k, $max) { return (string) max(0, min($max, (float) str_replace(',', '.', (string) ($_POST[$k] ?? 0)))); };
         ve_settings_save(['ref_enabled' => !empty($_POST['ref_enabled']) ? '1' : '0', 'ref_discount_pct' => $num('ref_discount_pct', 50), 'ref_commission_pct' => $num('ref_commission_pct', 50),
-            'ref_min_payout_bs' => (string) max(0, (int) ($_POST['ref_min_payout_bs'] ?? 0))]);
+            'ref_min_payout_bs' => (string) max(0, (int) ($_POST['ref_min_payout_bs'] ?? 0)),
+            'promo_cards' => !empty($_POST['promo_cards']) ? '1' : '0', 'reseller_min_units' => (string) max(0, min(200, (int) ($_POST['reseller_min_units'] ?? 0)))]);
         flash_set('Ajustes de referidos guardados.');
     } elseif (in_array($a, ['paid', 'reject'], true)) {
         $pid = (int) ($_POST['id'] ?? 0);
@@ -43,6 +44,9 @@ admin_header('Referidos'); flash_show(); ?>
       <div class="field"><label>Comisión para quien refiere (% del pedido, como saldo)</label><input type="number" step="0.5" min="0" max="50" name="ref_commission_pct" value="<?= h(ve_setting('ref_commission_pct')) ?>"></div>
     </div>
     <div class="field"><label>Mínimo para cobrar (Bs)</label><input type="number" min="0" name="ref_min_payout_bs" value="<?= h(ve_setting('ref_min_payout_bs')) ?>"></div>
+    <h2 style="margin-top:18px">Promoción en la portada</h2>
+    <p><label><input type="checkbox" name="promo_cards" value="1" <?= ve_setting('promo_cards') === '1' ? 'checked' : '' ?>> Mostrar las tarjetas «Recomienda y gana» y «Hazte revendedor» en la portada</label></p>
+    <div class="field"><label>Mínimo de licencias por pedido de revendedor (0 = sin mínimo)</label><input type="number" min="0" max="200" name="reseller_min_units" value="<?= h(ve_setting('reseller_min_units')) ?>"></div>
     <button class="btn-a">Guardar</button> <a class="btn-a ghost" href="../venezuela-referidos.php" target="_blank">Ver página pública</a>
   </form>
   <p class="tag" style="margin-top:10px">La comisión se suma cuando marcas el pedido como pagado o entregado. El código solo lo obtienen clientes con una compra confirmada.</p>
