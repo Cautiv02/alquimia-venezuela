@@ -73,7 +73,7 @@
   @keyframes brands-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
   /* trust */
-  .section { padding: 30px 0; }
+  .section { padding-top: 30px; padding-bottom: 30px; }
   #catalogo { padding-top: 16px; }
   .section.on-paper { background: var(--surface-tint); }
   .trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }

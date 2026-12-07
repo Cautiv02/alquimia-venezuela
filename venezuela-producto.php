@@ -70,12 +70,12 @@ if ($product) {
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <?php include __DIR__ . '/venezuela-styles.php'; ?>
 <style>
-  .breadcrumb { padding: 16px 0 0; font-size: 0.85rem; color: var(--ash); }
+  .breadcrumb { padding-top: 16px; font-size: 0.85rem; color: var(--ash); }
   .breadcrumb a { text-decoration: none; color: var(--ash); }
   .breadcrumb a:hover { color: var(--gold); }
   .breadcrumb span.sep { margin: 0 6px; opacity: 0.5; }
 
-  .product-hero { padding: 20px 0 20px; display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 40px; align-items: start; }
+  .product-hero { padding-top: 20px; padding-bottom: 20px; display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 40px; align-items: start; }
   .product-side { position: static; }
   .product-visual {
     background: var(--surface-tint); border: 1px solid var(--line); border-radius: var(--radius-card);
