@@ -187,7 +187,7 @@
     .nav-actions { gap: 8px; }
     .btn-wa { padding: 8px 12px; font-size: 0.78rem; }
     .wa-status, .wa-long { display: none; } .wa-short { display: inline; }
-    .nav-row { gap: 8px; } .wrap { padding: 0 16px; } .btn-wa { padding: 8px 10px; } .cart-link { padding: 6px 8px; }
+    .nav-row { gap: 8px; } .wrap { padding: 0 22px; } .btn-wa { padding: 8px 10px; } .cart-link { padding: 6px 8px; }
     .flag-icon svg { width: 24px; height: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
