@@ -29,7 +29,7 @@
       </span>
       <a class="btn-wa" href="<?= htmlspecialchars(wa_link('Hola, quiero más información sobre sus productos')) ?>" target="_blank">
         <span class="wa-led <?= is_business_open() ? 'online' : 'offline' ?>"></span>
-        💬 Chat por WhatsApp
+        💬 <span class="wa-long">Chat por WhatsApp</span><span class="wa-short">Chat</span>
         <span class="wa-status"><?= is_business_open() ? 'Online' : 'Offline' ?></span>
       </a>
     </div>

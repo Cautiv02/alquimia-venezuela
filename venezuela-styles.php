@@ -34,7 +34,8 @@
   .wa-led { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .wa-led.online { background: #B6FFCF; animation: wa-pulse 1.8s infinite; }
   .wa-led.offline { background: rgba(255,255,255,0.5); }
-  .btn-wa { white-space: nowrap; flex-shrink: 0; } .logo { flex-shrink: 0; }
+  .wa-short { display: none; }
+  .btn-wa { white-space: nowrap; flex-shrink: 0; } .logo { min-width: 0; } .logo img { max-width: 100%; }
   .wa-status { white-space: nowrap; font-size: 0.72rem; font-weight: 500; opacity: 0.9; border-left: 1px solid rgba(255,255,255,0.4); padding-left: 7px; margin-left: 2px; }
   @keyframes wa-pulse {
     0% { box-shadow: 0 0 0 0 rgba(182,255,207,0.7); }
@@ -185,7 +186,8 @@
     .logo img { height: 24px; }
     .nav-actions { gap: 8px; }
     .btn-wa { padding: 8px 12px; font-size: 0.78rem; }
-    .wa-status { display: none; }
+    .wa-status, .wa-long { display: none; } .wa-short { display: inline; }
+    .nav-row { gap: 8px; } .wrap { padding: 0 16px; } .btn-wa { padding: 8px 10px; } .cart-link { padding: 6px 8px; }
     .flag-icon svg { width: 24px; height: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
